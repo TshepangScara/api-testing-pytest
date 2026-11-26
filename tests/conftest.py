@@ -30,3 +30,23 @@ def token(base_url, credentials):
     response = requests.post(f"{base_url}/auth", json=credentials)
     assert response.status_code == 200, f"Login failed: {response.text}"
     return response.json()["token"]
+
+
+@pytest.fixture
+def json_headers():
+    return {"Accept": "application/json"}
+
+
+@pytest.fixture
+def booking_payload():
+    return {
+        "firstname": "John",
+        "lastname": "Doe",
+        "totalprice": 150,
+        "depositpaid": True,
+        "bookingdates": {
+            "checkin": "2023-01-01",
+            "checkout": "2023-01-10"
+        },
+        "additionalneeds": "Breakfast"
+    }
