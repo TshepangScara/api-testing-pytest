@@ -8,4 +8,6 @@ values:
     value: ''
   - key: bookingid
     value: ''
+  - key: token
+    value: ''
 color: 120

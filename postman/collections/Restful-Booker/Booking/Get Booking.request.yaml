@@ -1,0 +1,41 @@
+$kind: http-request
+description: ""
+url: "{{base_url}}/booking/{{bookingid}}"
+method: GET
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: ""
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Get returns 200\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      const body = pm.response.json();\r
+
+      \r
+
+      pm.test(\"Firstname matches\", function () {\r
+
+      \    pm.expect(body.firstname).to.eql(\"John\");\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Lastname matches\", function () {\r
+
+      \    pm.expect(body.lastname).to.eql(\"Doe\");\r
+
+      });"
+    language: text/javascript
+settings:
+  disabledSystemHeaders:
+    - accept
+order: 2000

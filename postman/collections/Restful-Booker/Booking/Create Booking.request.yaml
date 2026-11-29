@@ -1,0 +1,64 @@
+$kind: http-request
+url: "{{base_url}}/booking"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: "{\r
+
+    \    \"firstname\": \"John\",\r
+
+    \    \"lastname\": \"Doe\",\r
+
+    \    \"totalprice\": 150,\r
+
+    \    \"depositpaid\": true,\r
+
+    \    \"bookingdates\": {\r
+
+    \        \"checkin\": \"2027-01-01\",\r
+
+    \        \"checkout\": \"2027-01-10\"\r
+
+    \    },\r
+
+    \    \"additionalneeds\": \"Breakfast\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Create returns 200\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      const body = pm.response.json();\r
+
+      \r
+
+      pm.test(\"Response has a numeric bookingid\", function () {\r
+
+      \    pm.expect(body.bookingid).to.be.a(\"number\");\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Firstname matches what we sent\", function () {\r
+
+      \    pm.expect(body.booking.firstname).to.eql(\"John\");\r
+
+      });\r
+
+      \r
+
+      pm.environment.set(\"bookingid\", body.bookingid);"
+    language: text/javascript
+settings:
+  disabledSystemHeaders:
+    - accept
+order: 1000
