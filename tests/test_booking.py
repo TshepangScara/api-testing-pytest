@@ -49,4 +49,54 @@ def test_create_without_content_type_returns_4xx(base_url, booking_payload, json
 
     assert response.status_code in (400, 415)
 
+def test_update_booking_changes_all_fields(base_url, json_headers, booking_payload, token):
+    # Given: a booking created via POST
+    create_response = requests.post(f"{base_url}/booking", json=booking_payload, headers=json_headers)
+    assert create_response.status_code == 200
+    booking_id = create_response.json()["bookingid"]
 
+    # When: PUT /booking/{id} with an updated payload and Cookie: token=...
+    updated_payload = {
+        "firstname": "Jane",
+        "lastname": "Smith",
+        "totalprice": 200,
+        "depositpaid": False,
+        "bookingdates": {
+            "checkin": "2023-02-01",
+            "checkout": "2023-02-05"
+        },
+        "additionalneeds": "Late checkout"
+    }
+    response = requests.put(
+        f"{base_url}/booking/{booking_id}",
+        json=updated_payload,
+        headers={**json_headers, "Cookie": f"token={token}"},
+    )
+
+    # Then: status 200, response equals the updated payload
+    assert response.status_code == 200
+    assert response.json() == updated_payload
+
+    # And: a fresh GET also equals the updated payload (it was really saved)
+    get_response = requests.get(f"{base_url}/booking/{booking_id}", headers=json_headers)
+    assert get_response.status_code == 200
+    assert get_response.json() == updated_payload
+
+
+def test_update_without_token_is_forbidden(base_url, json_headers, booking_payload):
+    # Given: a booking created via POST
+    create_response = requests.post(f"{base_url}/booking", json=booking_payload, headers=json_headers)
+    assert create_response.status_code == 200
+    booking_id = create_response.json()["bookingid"]
+
+    # When: PUT a changed booking with NO Cookie header
+    updated = {**booking_payload, "firstname": "Hacker"}
+    response = requests.put(f"{base_url}/booking/{booking_id}", json=updated, headers=json_headers)
+
+    # Then: status 403
+    assert response.status_code == 403
+
+    # And: a fresh GET still returns the original payload (it was not changed)
+    get_response = requests.get(f"{base_url}/booking/{booking_id}", headers=json_headers)
+    assert get_response.status_code == 200
+    assert get_response.json() == booking_payload

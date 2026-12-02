@@ -1,0 +1,62 @@
+$kind: http-request
+description: ""
+url: "{{base_url}}/booking/{{bookingid}}"
+method: PUT
+headers:
+  Accept: application/json
+  Cookie: token={{token}}
+body:
+  type: json
+  content: "{\r
+
+    \    \"firstname\": \"James\",\r
+
+    \    \"lastname\": \"Doe\",\r
+
+    \    \"totalprice\": 200,\r
+
+    \    \"depositpaid\": false,\r
+
+    \    \"bookingdates\": {\r
+
+    \        \"checkin\": \"2027-02-01\",\r
+
+    \        \"checkout\": \"2027-02-05\"\r
+
+    \    },\r
+
+    \    \"additionalneeds\": \"Dinner\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Update returns 200\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      const body = pm.response.json();\r
+
+      \r
+
+      pm.test(\"Firstname was updated\", function () {\r
+
+      \    pm.expect(body.firstname).to.eql(\"James\");\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Price was updated\", function () {\r
+
+      \    pm.expect(body.totalprice).to.eql(200);\r
+
+      });"
+    language: text/javascript
+settings:
+  disabledSystemHeaders:
+    - accept
+order: 3000
