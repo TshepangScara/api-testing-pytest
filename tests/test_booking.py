@@ -100,3 +100,52 @@ def test_update_without_token_is_forbidden(base_url, json_headers, booking_paylo
     get_response = requests.get(f"{base_url}/booking/{booking_id}", headers=json_headers)
     assert get_response.status_code == 200
     assert get_response.json() == booking_payload
+
+
+def test_patch_booking_changes_only_sent_fields(base_url, json_headers, booking_payload, token):
+    # Given: a created booking
+    create_response = requests.post(f"{base_url}/booking", json=booking_payload, headers=json_headers)
+    assert create_response.status_code == 200
+    booking_id = create_response.json()["bookingid"]
+
+    # When: PATCH {"firstname": "James", "totalprice": 200} with the token cookie
+    patch = {"firstname": "James", "totalprice": 200}
+    response = requests.patch(
+        f"{base_url}/booking/{booking_id}",
+        json=patch,
+        headers={**json_headers, "Cookie": f"token={token}"},
+    )
+
+    # Then: 200, and the response equals booking_payload with only those 2 fields changed
+    assert response.status_code == 200
+    assert response.json() == {**booking_payload, **patch}
+
+
+def test_delete_booking_removes_it(base_url, json_headers, booking_payload, token):
+    # Given: a created booking
+    create_response = requests.post(f"{base_url}/booking", json=booking_payload, headers=json_headers)
+    assert create_response.status_code == 200
+    booking_id = create_response.json()["bookingid"]
+
+    # When: DELETE with the token cookie
+    response = requests.delete(f"{base_url}/booking/{booking_id}", headers={"Cookie": f"token={token}"})
+    assert response.ok
+
+    # Then: a GET for that ID returns 404
+    get_response = requests.get(f"{base_url}/booking/{booking_id}", headers=json_headers)
+    assert get_response.status_code == 404
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="BUG: DELETE returns 201 Created instead of 204/200")
+def test_delete_returns_204_or_200(base_url, json_headers, booking_payload, token):
+    # Given: a created booking
+    create_response = requests.post(f"{base_url}/booking", json=booking_payload, headers=json_headers)
+    assert create_response.status_code == 201
+    booking_id = create_response.json()["bookingid"]
+
+    # When: DELETE with the token cookie
+    response = requests.delete(f"{base_url}/booking/{booking_id}", headers={"Cookie": f"token={token}"})
+
+    # Then: status should be 204 or 200
+    assert response.status_code in (204, 200)
