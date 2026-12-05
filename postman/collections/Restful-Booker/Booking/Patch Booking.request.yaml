@@ -1,0 +1,47 @@
+$kind: http-request
+description: ""
+url: "{{base_url}}/booking/{{bookingid}}"
+method: PATCH
+headers:
+  Accept: application/json
+  Cookie: token={{token}}
+body:
+  type: json
+  content: "{\r
+
+    \    \"firstname\": \"James\",\r
+
+    \    \"totalprice\": 200\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Patch returns 200\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      const body = pm.response.json();\r
+
+      \r
+
+      pm.test(\"Firstname changed\", function () {\r
+
+      \    pm.expect(body.firstname).to.eql(\"James\");\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Lastname unchanged\", function () {\r
+
+      \    pm.expect(body.lastname).to.eql(\"Doe\");\r
+
+      });"
+    language: text/javascript
+settings:
+  disabledSystemHeaders: []
+order: 4000

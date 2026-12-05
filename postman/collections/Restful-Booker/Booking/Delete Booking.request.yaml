@@ -1,0 +1,10 @@
+$kind: http-request
+description: ""
+url: "{{base_url}}/booking/{{bookingid}}"
+method: DELETE
+headers:
+  cookie: token={{token}}
+body:
+  type: json
+  content: ""
+order: 5000
