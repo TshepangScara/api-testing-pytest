@@ -1,0 +1,35 @@
+name: API Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:        # adds a manual "Run workflow" button
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run tests
+        env:
+          RB_USERNAME: ${{ secrets.RB_USERNAME }}
+          RB_PASSWORD: ${{ secrets.RB_PASSWORD }}
+        run: pytest -v --junitxml=report.xml
+
+      - name: Upload test report
+        if: always()        # upload even when tests fail
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: report.xml
+          
