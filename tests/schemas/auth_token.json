@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "auth_token.json",
+  "title": "POST /auth success response",
+  "type": "object",
+  "required": ["token"],
+  "properties": {
+    "token": {"type": "string", "minLength": 1}
+  },
+  "additionalProperties": false
+}

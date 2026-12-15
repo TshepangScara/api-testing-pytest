@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "booking_ids.json",
+  "title": "GET /booking response",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["bookingid"],
+    "properties": {
+      "bookingid": {"type": "integer", "minimum": 1}
+    },
+    "additionalProperties": false
+  }
+}

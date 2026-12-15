@@ -1,10 +1,16 @@
 from dotenv import load_dotenv
 load_dotenv()
 
+import json
 import os
+from pathlib import Path
 
 import pytest
 import requests
+from jsonschema import Draft202012Validator
+from referencing import Registry, Resource
+
+SCHEMA_DIR = Path(__file__).parent / "schemas"
 
 #fixture to provide the base URL for the API
 
@@ -50,3 +56,29 @@ def booking_payload():
         },
         "additionalneeds": "Breakfast"
     }
+
+
+@pytest.fixture(scope="session")
+def schema_registry():
+    # Load every schema in tests/schemas/ so they can $ref each other by file name
+    resources = []
+    for path in SCHEMA_DIR.glob("*.json"):
+        schema = json.loads(path.read_text(encoding="utf-8"))
+        resources.append((path.name, Resource.from_contents(schema)))
+    return Registry().with_resources(resources)
+
+
+@pytest.fixture(scope="session")
+def assert_matches_schema(schema_registry):
+    def _assert(instance, schema_name):
+        schema = schema_registry.contents(schema_name)
+        validator = Draft202012Validator(schema, registry=schema_registry)
+        errors = sorted(validator.iter_errors(instance), key=lambda e: [str(p) for p in e.path])
+        if errors:
+            details = "\n".join(
+                f"  {'/'.join(map(str, e.path)) or '<root>'}: {e.message}" for e in errors
+            )
+            # AssertionError, so it works with xfail(raises=AssertionError)
+            raise AssertionError(f"Response does not match {schema_name}:\n{details}")
+
+    return _assert
