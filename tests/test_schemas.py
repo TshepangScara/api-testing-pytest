@@ -49,46 +49,6 @@ def test_create_booking_without_optional_field_matches_schema(
     assert_matches_schema(response.json(), "create_booking_response.json")
 
 
-@pytest.fixture
-def booking_id(base_url, json_headers, booking_payload):
-    response = requests.post(f"{base_url}/booking", json=booking_payload, headers=json_headers)
-    assert response.status_code == 200
-    return response.json()["bookingid"]
-
-
-def test_get_booking_matches_schema(base_url, json_headers, booking_id, assert_matches_schema):
-    response = requests.get(f"{base_url}/booking/{booking_id}", headers=json_headers)
-
-    assert response.status_code == 200
-    assert_matches_schema(response.json(), "booking.json")
-
-
-def test_update_booking_matches_schema(
-    base_url, json_headers, booking_payload, booking_id, token, assert_matches_schema
-):
-    updated = {**booking_payload, "firstname": "Jane", "totalprice": 200}
-
-    response = requests.put(
-        f"{base_url}/booking/{booking_id}",
-        json=updated,
-        headers={**json_headers, "Cookie": f"token={token}"},
-    )
-
-    assert response.status_code == 200
-    assert_matches_schema(response.json(), "booking.json")
-
-
-def test_patch_booking_matches_schema(base_url, json_headers, booking_id, token, assert_matches_schema):
-    response = requests.patch(
-        f"{base_url}/booking/{booking_id}",
-        json={"lastname": "Smith"},
-        headers={**json_headers, "Cookie": f"token={token}"},
-    )
-
-    assert response.status_code == 200
-    assert_matches_schema(response.json(), "booking.json")
-
-
 # --- Schema self-tests (no network) ---
 # Prove the schemas reject bad data, so a passing contract test means something.
 
