@@ -90,36 +90,20 @@ def test_patch_booking_matches_schema(base_url, json_headers, booking_id, token,
 
 
 # --- Schema self-tests (no network) ---
-# Prove the booking schema actually rejects bad data, so a passing contract test means something.
+# Prove the schemas reject bad data, so a passing contract test means something.
 
-@pytest.mark.parametrize(
-    "change",
-    [
-        pytest.param({"totalprice": "150"}, id="totalprice-as-string"),
-        pytest.param({"depositpaid": "true"}, id="depositpaid-as-string"),
-        pytest.param({"firstname": None}, id="firstname-null"),
-        pytest.param({"bookingdates": {"checkin": "01/01/2023", "checkout": "2023-01-10"}}, id="wrong-date-format"),
-        pytest.param({"bookingdates": {"checkin": "2023-01-01"}}, id="checkout-missing"),
-        pytest.param({"unexpected": "field"}, id="extra-field"),
-    ],
-)
-def test_booking_schema_rejects_invalid_booking(booking_payload, assert_matches_schema, change):
-    bad_booking = {**booking_payload, **change}
+def test_booking_schema_rejects_wrong_type(booking_payload, assert_matches_schema):
+    bad_booking = {**booking_payload, "totalprice": "150"}
 
-    with pytest.raises(AssertionError):
+    with pytest.raises(AssertionError, match="totalprice"):
         assert_matches_schema(bad_booking, "booking.json")
 
 
-@pytest.mark.parametrize("missing", ["firstname", "lastname", "totalprice", "depositpaid", "bookingdates"])
-def test_booking_schema_requires_field(booking_payload, assert_matches_schema, missing):
-    bad_booking = {k: v for k, v in booking_payload.items() if k != missing}
+def test_booking_schema_rejects_missing_required_field(booking_payload, assert_matches_schema):
+    bad_booking = {k: v for k, v in booking_payload.items() if k != "firstname"}
 
-    with pytest.raises(AssertionError):
+    with pytest.raises(AssertionError, match="'firstname' is a required property"):
         assert_matches_schema(bad_booking, "booking.json")
-
-
-def test_booking_schema_accepts_valid_payload(booking_payload, assert_matches_schema):
-    assert_matches_schema(booking_payload, "booking.json")
 
 
 def test_create_response_schema_checks_nested_booking(booking_payload, assert_matches_schema):

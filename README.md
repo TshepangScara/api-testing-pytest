@@ -4,7 +4,7 @@
 
 Automated API tests for [Restful-Booker](https://restful-booker.herokuapp.com/apidoc/index.html), a public practice booking API. Built with **Python, requests and pytest**.
 
-**Status:** in progress. Health check, auth, full booking CRUD and JSON Schema contract tests are covered (36 tests: 32 pass, 4 xfail for documented API bugs). CI runs on every push. See the [bug report](docs/BUG_REPORT.md) for the defects found.
+**Status:** in progress. Health check, auth, full booking CRUD and JSON Schema contract tests are covered (26 tests: 22 pass, 4 xfail for documented API bugs). CI runs on every push. See the [bug report](docs/BUG_REPORT.md) for the defects found.
 
 ## Tech stack
 
@@ -38,7 +38,7 @@ Automated API tests for [Restful-Booker](https://restful-booker.herokuapp.com/ap
 | Delete | `DELETE /booking/{id}` | Booking is removed and a GET returns 404 |
 | Delete | `DELETE /booking/{id}` | Should return 204 or 200 (defect) |
 | Contract | `POST /auth` (success and failure), `GET /booking`, `GET /booking/{id}`, `POST`, `PUT`, `PATCH /booking` | Response body matches its JSON Schema: required fields, types, `YYYY-MM-DD` dates, no unexpected fields |
-| Contract | n/a (offline) | Schemas reject bad data (wrong types, missing fields, bad dates, extra fields) and resolve `$ref`, so a passing contract test means something |
+| Contract | n/a (offline) | Schemas reject a wrong type and a missing required field, and resolve `$ref`, so a passing contract test means something |
 
 ## Defects found
 
@@ -88,7 +88,7 @@ Then run:
 pytest -v
 ```
 
-Expected result: `32 passed, 4 xfailed`.
+Expected result: `22 passed, 4 xfailed`.
 
 ## CI
 
