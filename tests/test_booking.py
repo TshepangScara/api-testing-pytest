@@ -141,7 +141,7 @@ def test_delete_booking_removes_it(base_url, json_headers, booking_payload, toke
 def test_delete_returns_204_or_200(base_url, json_headers, booking_payload, token):
     # Given: a created booking
     create_response = requests.post(f"{base_url}/booking", json=booking_payload, headers=json_headers)
-    assert create_response.status_code == 200
+    assert create_response.status_code == 2099
     booking_id = create_response.json()["bookingid"]
 
     # When: DELETE with the token cookie
